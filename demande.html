@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Demande de financement – Garantis</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand"><div class="brand-text"><div class="brand-name">Garant'is</div><div class="brand-tagline">Avance de trésorerie express</div></div></div>
+      <button class="burger" id="burgerBtn" aria-label="Menu"><span class="line"></span></button>
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html">Accueil</a>
+        <a href="simulateur.html#packs">Nos offres</a>
+        <a href="index.html#apropos">À propos</a>
+        <a class="cta-small" href="simulateur.html">Simuler</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Formulaire -->
+  <section class="demande-section">
+    <div class="container demande-inner">
+      <div class="demande-card">
+        <h2>Finaliser ma demande</h2>
+        <p style="color:var(--text-dim);font-size:14px;font-weight:500;margin:0 0 16px;">
+          Indiquez le montant, la durée et vos coordonnées. Nous revenons vers vous avec le mandat + paiement sécurisé.
+        </p>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label class="input-label" for="nomClient">Nom complet</label>
+            <input id="nomClient" class="input-field" type="text" placeholder="Nom Prénom"/>
+          </div>
+          <div class="form-field">
+            <label class="input-label" for="emailClient">Email</label>
+            <input id="emailClient" class="input-field" type="email" placeholder="exemple@email.com"/>
+          </div>
+          <div class="form-field">
+            <label class="input-label" for="telClient">Téléphone</label>
+            <input id="telClient" class="input-field" type="tel" placeholder="+33 ..."/>
+          </div>
+          <div class="form-field">
+            <label class="input-label" for="montantSouhaite">Montant souhaité (€)</label>
+            <input id="montantSouhaite" class="input-field" type="number" min="50" max="1000" step="50" placeholder="ex: 500"/>
+          </div>
+          <div class="form-field">
+            <label class="input-label" for="dureeChoisie">Durée</label>
+            <select id="dureeChoisie" class="input-field">
+              <option value="24h">24h</option><option value="48h">48h</option><option value="72h">72h</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="input-label" for="usageClient">Usage</label>
+            <select id="usageClient" class="input-field">
+              <option value="caution-logement">Caution logement</option>
+              <option value="location-materiel">Location de matériel</option>
+              <option value="tresorerie">Trésorerie urgente</option>
+              <option value="autre">Autre</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-top:16px;">
+          <label class="input-label" for="devDevis">Joindre le devis de location (PDF/JPG)</label>
+          <input id="devDevis" class="input-field field-file" type="file" accept=".pdf,.jpg,.jpeg,.png"/>
+        </div>
+        <div class="form-field" style="margin-top:8px;">
+          <label class="input-label" for="devFacture">Joindre la facture (ultérieurement possible)</label>
+          <input id="devFacture" class="input-field field-file" type="file" accept=".pdf,.jpg,.jpeg,.png"/>
+        </div>
+        <div class="form-field" style="margin-top:16px;">
+          <label class="input-label" for="detailsClient">Précisions (optionnel)</label>
+          <textarea id="detailsClient" class="input-field field-textarea" placeholder="Ex: Agence de location, référence devis, besoin avant vendredi..."></textarea>
+        </div>
+
+        <div class="mandat-block">
+          <div class="mandat-title">Mandat SEPA & accord</div>
+          <div class="mandat-desc">Un mandat de prélèvement SEPA sera généré et envoyé pour signature électronique.</div>
+          <label class="mandat-check">
+            <input id="checkOk" type="checkbox" />
+            <span>J’accepte d’être recontacté avec le détail des frais, le mandat SEPA et le lien de paiement sécurisé.</span>
+          </label>
+        </div>
+
+        <a id="envoyerDemandeBtn" class="btn-primary" style="width:100%;margin-top:16px;" href="#">Envoyer ma demande</a>
+        <div style="font-size:12px;color:var(--text-dim);text-align:center;margin-top:12px;">Données confidentielles • Majeur(e) uniquement • Sous réserve d’acceptation.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-col"><div class="footer-brand">Garant'is</div><div class="footer-small">© 2025 Garantis — Tous droits réservés</div></div>
+      <div class="footer-col"><div class="footer-small">
+        Garant'is SAS — SIREN 990&nbsp;323&nbsp;859 — Code APE 6619B<br/>60 rue François 1er, 75008 Paris, FRANCE<br/>
+        Courtage en crédit et financement. Sous réserve d’acceptation et capital disponible.
+      </div></div>
+    </div>
+  </footer>
+
+  <!-- Thème + pré-sélection durée + submit (démo) + burger -->
+  <script>
+    (function(){ const t=localStorage.getItem('garantisTheme')||'green'; document.documentElement.setAttribute('data-theme',t); })();
+    (function(){ const b=document.getElementById('burgerBtn'), n=document.getElementById('mainNav'); b?.addEventListener('click',()=>n.classList.toggle('open')); })();
+
+    // Pré-sélection de la durée si fournie en query (?duree=24h|48h|72h)
+    (function(){
+      const params = new URLSearchParams(window.location.search);
+      const d = params.get('duree');
+      if(d && ['24h','48h','72h'].includes(d)){
+        document.getElementById('dureeChoisie').value = d;
+      }
+    })();
+
+    // DEMO
+    document.getElementById('envoyerDemandeBtn').addEventListener('click', (e)=>{
+      e.preventDefault();
+      const nom=document.getElementById('nomClient').value.trim();
+      const email=document.getElementById('emailClient').value.trim();
+      const tel=document.getElementById('telClient').value.trim();
+      const montant=document.getElementById('montantSouhaite').value.trim();
+      const ok=document.getElementById('checkOk').checked;
+      if(!nom||!email||!tel||!montant||!ok){ alert("Merci de compléter les champs obligatoires et d'accepter le mandat."); return; }
+      alert("Votre demande a bien été prise en compte. Nous revenons vers vous très vite avec le mandat et le paiement sécurisé.");
+    });
+  </script>
+</body>
+</html>

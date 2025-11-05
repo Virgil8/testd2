@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin – Garantis</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Couches admin – tout hérite du thème + glow variables du site */
+    .admin-shell{ max-width:960px; margin:40px auto; padding:24px; }
+    .admin-card{
+      background:linear-gradient(150deg,#ffffff 0%,#fffdf5 100%);
+      border:1px solid rgba(var(--glow),0.18);
+      border-radius:16px;
+      box-shadow:var(--shadow-card),0 24px 48px rgba(0,0,0,0.12);
+      padding:20px; margin-bottom:20px;
+    }
+    .admin-title{margin:0 0 8px;font-size:1.1rem;font-weight:700;color:var(--accent-dark)}
+    .admin-desc{color:var(--text-dim);margin:0 0 16px;font-weight:500}
+    .admin-grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media (min-width:900px){.admin-grid{grid-template-columns:repeat(3,1fr)}}
+    .admin-field{display:flex;flex-direction:column}
+    .admin-label{font-size:13px;font-weight:600;margin-bottom:6px;color:var(--text-main)}
+    .admin-input{ border-radius:var(--radius-sm); border:1px solid rgba(0,0,0,0.15); background:#fff; color:var(--text-main); padding:10px 12px; font-size:14px; font-weight:500 }
+    .admin-input:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(22,163,74,0.25); outline:none }
+    .admin-actions{margin-top:16px;text-align:right}
+    .btn-save{
+      background: radial-gradient(circle at 0% 0%, var(--accent) 0%, var(--accent-light) 100%);
+      color:#fff; font-size:14px; font-weight:600; padding:12px 16px;
+      border-radius:8px; border:none; cursor:pointer;
+      box-shadow:0 16px 36px rgba(var(--glow),0.5), 0 4px 12px rgba(0,0,0,0.6);
+      text-decoration:none !important;
+    }
+    .btn-save:hover{ transform:translateY(-2px) }
+    .history-list{ background:var(--bg-page); border:1px solid rgba(var(--glow),0.18); border-radius:10px; padding:16px; max-height:260px; overflow-y:auto; font-size:13px; font-weight:500 }
+    .history-item{ border-bottom:1px solid rgba(0,0,0,0.06); padding:12px 0 }
+    .history-item:last-child{ border-bottom:none }
+
+    /* Overlay login */
+    #loginOverlay{ position:fixed; inset:0; background:rgba(0,0,0,0.7); backdrop-filter:blur(8px); display:flex; align-items:center; justify-content:center }
+    .login-box{ background: radial-gradient(circle at 20% 20%, var(--accent-dark) 0%, var(--accent-deep) 60%, var(--bg-header) 100%); color:#fff; border:1px solid rgba(255,255,255,0.15); border-radius:16px; box-shadow:0 24px 48px rgba(0,0,0,0.6); padding:24px; width:320px; text-align:center }
+    .login-box h1{margin:0 0 10px; font-size:1rem}
+    .login-input{ width:100%; border-radius:6px; border:1px solid rgba(255,255,255,0.25); background:rgba(0,0,0,0.4); color:#fff; padding:10px 12px; margin-bottom:12px }
+    .login-btn{width:100%}
+    .error-text{color:#ef4444;font-weight:600}
+  </style>
+</head>
+<body>
+
+  <!-- Header (avec retour vers le site + burger mobile) -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-text">
+          <div class="brand-name">Garantis — Admin</div>
+          <div class="brand-tagline">Réglages internes</div>
+        </div>
+      </div>
+      <button class="burger" id="burgerBtn" aria-label="Menu"><span class="line"></span></button>
+      <nav class="main-nav" id="mainNav">
+        <a class="cta-small" href="simulateur.html">← Retour au site</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Login -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <h1>Accès administrateur</h1>
+      <p>Veuillez entrer le mot de passe interne.</p>
+      <input id="adminPwd" class="login-input" type="password" placeholder="Mot de passe" />
+      <button class="btn-save login-btn" id="loginBtn">Entrer</button>
+      <div id="loginError" class="error-text" style="display:none; margin-top:12px; text-align:left;">Mot de passe incorrect.</div>
+    </div>
+  </div>
+
+  <!-- Admin UI -->
+  <div class="admin-shell" id="adminShell" style="display:none;">
+
+    <div class="admin-card">
+      <h2 class="admin-title">Paramètres du site</h2>
+      <p class="admin-desc">Choisissez le thème et ajustez les taux + capital disponible.</p>
+
+      <div class="admin-grid">
+        <div class="admin-field" style="grid-column:1/-1">
+          <label class="admin-label" for="adminTheme">Thème du site</label>
+          <select id="adminTheme" class="admin-input">
+            <option value="green">Vert / Or</option>
+            <option value="indigo">Indigo</option>
+            <option value="blue">Bleu</option>
+          </select>
+        </div>
+
+        <div class="admin-field">
+          <label class="admin-label" for="adminTaux24">Taux 24h (%)</label>
+          <input id="adminTaux24" class="admin-input" type="number" min="1" max="50" step="1" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-label" for="adminTaux48">Taux 48h (%)</label>
+          <input id="adminTaux48" class="admin-input" type="number" min="1" max="50" step="1" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-label" for="adminTaux72">Taux 72h (%)</label>
+          <input id="adminTaux72" class="admin-input" type="number" min="1" max="50" step="1" />
+        </div>
+        <div class="admin-field">
+          <label class="admin-label" for="adminCapital">Capital disponible (€)</label>
+          <input id="adminCapital" class="admin-input" type="number" min="0" step="50" />
+        </div>
+      </div>
+
+      <div class="admin-actions">
+        <button class="btn-save" id="saveConfigBtn">Enregistrer</button>
+      </div>
+      <div id="saveStatus" style="font-size:13px;color:var(--accent-dark);font-weight:600;margin-top:12px;display:none;">Modifications enregistrées.</div>
+
+      <!-- Démo : simuler une avance accordée -->
+      <div class="admin-card" style="margin-top:16px;">
+        <h2 class="admin-title">Simulation interne</h2>
+        <div class="admin-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="admin-field">
+            <label class="admin-label" for="simMontant">Montant (€)</label>
+            <input id="simMontant" class="admin-input" type="number" min="50" max="1000" step="50" value="500" />
+          </div>
+          <div class="admin-field">
+            <label class="admin-label" for="simDuree">Durée</label>
+            <select id="simDuree" class="admin-input">
+              <option value="24h">24h</option><option value="48h">48h</option><option value="72h">72h</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-actions">
+          <button class="btn-save" id="simAdvanceBtn">Simuler l’opération</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-title">Historique interne</h2>
+      <p class="admin-desc">Derniers ajustements et opérations.</p>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    // Thème courant dès l'ouverture
+    (function(){
+      const t = localStorage.getItem('garantisTheme') || 'green';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+
+    // Burger mobile
+    (function(){
+      const b=document.getElementById('burgerBtn'), n=document.getElementById('mainNav');
+      b?.addEventListener('click', ()=>{ n.classList.toggle('open'); });
+    })();
+
+    const ADMIN_PASSWORD = "garantis-admin"; // à changer avant prod
+
+    // Stockage & config
+    function loadConfig(){
+      const raw = localStorage.getItem('garantisConfig');
+      if(!raw) return { taux24:10, taux48:20, taux72:30, capital:10000, history:[] };
+      try{
+        const c=JSON.parse(raw);
+        return { taux24:c.taux24??10, taux48:c.taux48??20, taux72:c.taux72??30, capital:c.capital??10000, history:c.history??[] };
+      }catch(e){ return { taux24:10, taux48:20, taux72:30, capital:10000, history:[] }; }
+    }
+    function saveConfig(cfg){ localStorage.setItem('garantisConfig', JSON.stringify(cfg)); }
+
+    // Broadcast (multi-onglets même appareil)
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('garantis-bc') : null;
+    function broadcastRefresh(payload){
+      if(bc) bc.postMessage(payload);
+      localStorage.setItem('garantisConfigUpdated', String(Date.now())); // fallback
+    }
+
+    // DOM
+    const loginOverlay=document.getElementById('loginOverlay');
+    const adminShell=document.getElementById('adminShell');
+    const loginBtn=document.getElementById('loginBtn');
+    const adminPwd=document.getElementById('adminPwd');
+    const loginError=document.getElementById('loginError');
+
+    const adminTheme=document.getElementById('adminTheme');
+    const adminTaux24=document.getElementById('adminTaux24');
+    const adminTaux48=document.getElementById('adminTaux48');
+    const adminTaux72=document.getElementById('adminTaux72');
+    const adminCapital=document.getElementById('adminCapital');
+    const saveBtn=document.getElementById('saveConfigBtn');
+    const saveStatus=document.getElementById('saveStatus');
+    const historyList=document.getElementById('historyList');
+    const simMontant=document.getElementById('simMontant');
+    const simDuree=document.getElementById('simDuree');
+    const simAdvanceBtn=document.getElementById('simAdvanceBtn');
+
+    // Login
+    loginBtn.addEventListener('click', ()=>{
+      if (adminPwd.value===ADMIN_PASSWORD){
+        loginOverlay.style.display='none';
+        adminShell.style.display='block';
+        hydrateUI();
+      } else {
+        loginError.style.display='block';
+      }
+    });
+
+    function hydrateUI(){
+      const c=loadConfig();
+      adminTheme.value = localStorage.getItem('garantisTheme') || 'green';
+      adminTaux24.value=c.taux24; adminTaux48.value=c.taux48; adminTaux72.value=c.taux72; adminCapital.value=c.capital;
+      renderHistory(c.history);
+    }
+
+    function renderHistory(hist){
+      historyList.innerHTML="";
+      if(!hist||!hist.length){
+        historyList.innerHTML="<div class='history-item'><div class='history-text'>Aucune activité récente.</div></div>";
+        return;
+      }
+      hist.forEach(item=>{
+        const row=document.createElement('div');
+        row.className='history-item';
+        row.innerHTML=`<div class="history-date">${item.date}</div><div class="history-text">${item.message}</div>`;
+        historyList.appendChild(row);
+      });
+    }
+
+    saveBtn.addEventListener('click', ()=>{
+      const c=loadConfig();
+      c.taux24=parseFloat(adminTaux24.value||'0');
+      c.taux48=parseFloat(adminTaux48.value||'0');
+      c.taux72=parseFloat(adminTaux72.value||'0');
+      c.capital=parseFloat(adminCapital.value||'0');
+      c.history=c.history||[];
+      c.history.unshift({
+        date:new Date().toLocaleString('fr-FR'),
+        message:`Taux mis à jour → 24h:${c.taux24}% • 48h:${c.taux48}% • 72h:${c.taux72}% • Capital:${c.capital} €`
+      });
+      saveConfig(c);
+
+      // Thème (impacte la lueur via --glow)
+      const theme = adminTheme.value;
+      localStorage.setItem('garantisTheme', theme);
+      document.documentElement.setAttribute('data-theme', theme);
+
+      hydrateUI();
+      saveStatus.style.display='block';
+      setTimeout(()=>saveStatus.style.display='none', 1600);
+
+      broadcastRefresh({type:'refresh', theme});
+      if (window.opener && window.opener.refreshConfig) window.opener.refreshConfig();
+    });
+
+    simAdvanceBtn.addEventListener('click', ()=>{
+      const c=loadConfig();
+      const m=Math.max(0, parseFloat(simMontant.value||'0'));
+      c.capital=Math.max(0,(c.capital||0)-m);
+      c.history=c.history||[];
+      c.history.unshift({
+        date:new Date().toLocaleString('fr-FR'),
+        message:`Avance ${simDuree.value} accordée : ${m} € • Capital restant: ${c.capital} €`
+      });
+      saveConfig(c);
+      hydrateUI();
+      simAdvanceBtn.textContent="OK ✓";
+      setTimeout(()=> simAdvanceBtn.textContent="Simuler l’opération", 1200);
+
+      broadcastRefresh({type:'refresh'});
+      if (window.opener && window.opener.refreshConfig) window.opener.refreshConfig();
+    });
+
+    // Réception (si plusieurs onglets admin)
+    if(bc){
+      bc.onmessage = (ev)=>{
+        if(ev?.data?.type==='refresh'){ hydrateUI(); }
+      };
+    }
+    window.addEventListener('storage', (e)=>{
+      if(e.key==='garantisConfigUpdated'){ hydrateUI(); }
+    });
+  </script>
+</body>
+</html>
